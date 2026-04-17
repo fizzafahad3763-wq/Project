@@ -15,8 +15,11 @@ import java.util.ArrayList;
 public class Collection 
 {
     
+
     private ArrayList<Item> items;
     private ArrayList<Member> members;
+
+
     
     public Collection()
     {
