@@ -3,17 +3,16 @@ This Page was coded by Lacie Carey.
  */
 package isa;
 
-import java.util.Collections;
-import java.util.List;
+import java.util.Arrays;
 
-
-public abstract class DVD extends Item {
+public class DVD extends Item {
     private String director;
-    private List<String> audioLanguages;
+    private String[] audioLanguages;
     
-    public DVD (String title, String caseLanguage, String director, List<String> audioLanguages, Member donor){
-        super(title, caseLanguage, donor);
+    public DVD (String title, String director, Member donatedBy, String language, String[] audioLanguages){
+        super(title, language, donatedBy);
         this.director = director;
+        this.audioLanguages = audioLanguages;
     }
     
     public String getDirector(){
@@ -24,21 +23,21 @@ public abstract class DVD extends Item {
         this.director = director;
     }
     
-    public List<String> getAudioLanguage(){
-        return Collections.unmodifiableList(audioLanguages);
+    public String[] getAudioLanguages(){
+        return audioLanguages;
     }
     
-    public void addAudioLangauge(String language){
-        audioLanguages.add(language);
+    public void setAudioLanguages(String[] languages){
+        this.audioLanguages = languages;
     }
     
-    public void removeAudioLanguage(String language){
-        audioLanguages.remove(language);
-    }
+   
     
     @Override
     public String toString(){
-        return "DVD: " + getTitle() + " (" + director + ")";
+        return "DVD(Title: " + getTitle() +", Director: " + director + 
+                ", Language: " + getLanguage() + 
+                ", Audio Languages: " + Arrays.toString(audioLanguages) + ")";
     }
     
 }

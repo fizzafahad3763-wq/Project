@@ -4,8 +4,7 @@ This Page was coded by Lacie Carey.
 package isa;
 
 import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
+
 
 
 public class Member {
@@ -14,16 +13,16 @@ public class Member {
     private String address;
     private String email;
     private int donatedQty;
-    private List<Item> donatedItems;
-    private List<Item> borrowing;
+    private ArrayList<Item> borrowing;
+    private ArrayList<Item> donatedItems;
     
     public Member(String name, String address, String email, int donatedQty) {
         this.name = name;
         this.address = address;
         this.email = email;
         this.donatedQty = donatedQty;
-        this.donatedItems = new ArrayList<>();
         this.borrowing = new ArrayList<>();
+        this.donatedItems = new ArrayList<>();
     }
     
     public String getName(){
@@ -34,11 +33,11 @@ public class Member {
         this.name = name;
     }
     
-    public String getPostalAddress(){
+    public String getAddress(){
         return address;
     }
     
-    public void setPostalAddress(String postalAddress) {
+    public void setAddress(String address) {
         this.address = address;
     }
     
@@ -59,8 +58,8 @@ public class Member {
         donatedQty++;
     }
 
-    public List<Item> getDonatedItems() {
-        return Collections.unmodifiableList(donatedItems);
+    public ArrayList<Item> getDonatedItems() {
+        return donatedItems;
     }
 
     
@@ -70,13 +69,21 @@ public class Member {
     }
 
     
-    public List<Item> getLoanItems() {
-        return Collections.unmodifiableList(borrowing);
+    public ArrayList<Item> getLoanItems() {
+        return new ArrayList<>(borrowing);
     }
 
     
     public void lend(Item item) {
-        borrowing.add(item);
+        
+        if (canBorrowMore())
+        {
+            borrowing.add(item);
+        }
+        else
+        {
+            System.out.println("Borrowing Limit Reachedd");
+        }
     }
 
     public void returnItem(Item item) {

@@ -15,11 +15,13 @@ import java.util.ArrayList;
 public class Collection 
 {
     
-    private ArrayList>item> itemList;
+    private ArrayList<Item> items;
+    private ArrayList<Member> members;
     
     public Collection()
     {
-        itemList = new ArrayList<>();
+        items = new ArrayList<>();
+        members = new ArrayList<>();
     }
     
     public void addBook(String title, String author, Member donator, String language, String isbn)
@@ -31,7 +33,7 @@ public class Collection
         }
         
         Book book = new Book(title, author, donator, language, isbn);
-        itemList.add(book);
+        items.add(book);
         
         if(donator != null)
         {
@@ -39,10 +41,15 @@ public class Collection
         }
     }
     
-    public coid addDVD(String title, String director, Member donator, String language, String[] audioLanguages)
+    public void addDVD(String title, String director, Member donator, String language, String[] audioLanguages)
     {
+        if (getItem(title) != null)
+        {
+            System.out.println("Item already exists");
+            return;
+        }
         DVD dvd = new DVD(title, director, donator, language, audioLanguages);
-        itemList.add(dvd);
+        items.add(dvd);
         
         if(donator != null)
         {
@@ -54,9 +61,9 @@ public class Collection
     {
         ArrayList<Item> results = new ArrayList<>();
         
-        for (Item item : itemList)
+        for (Item item : items)
         {
-            if(item.getTitle() != null & item.getTitle().toLowerCase().contains(searchTerm.toLowerCase()))
+            if(item.getTitle() != null && item.getTitle().toLowerCase().contains(searchTerm.toLowerCase()))
             {
                 results.add(item);
             }
@@ -66,7 +73,7 @@ public class Collection
     
     public Item getItem(String title)
     {
-        for(Item item : itemList)
+        for(Item item : items)
         {
             if(item.getTitle().equalsIgnoreCase(title))
             {
@@ -77,13 +84,55 @@ public class Collection
     }
     public void removeItem(Item item)
     {
-        itemList.remove(item);
+        items.remove(item);
     }
     
     public ArrayList<Item> getItems()
     {
-        return itemList;
+        return items;
     }
     
+    public void addMember(Member member)
+    {
+        members.add(member);
+    }
+    
+    public void removeMember(Member member)
+    {
+        members.remove(member);
+    }
+    
+    public ArrayList<Member> searchMembers(String searchTerm)
+    {
+        ArrayList<Member> results = new ArrayList<>();
+        
+        for(Member member :members)
+        {
+            if(member.getName() != null && member.getName().toLowerCase().contains(searchTerm.toLowerCase()))
+            {
+                results.add(member);
+            }
+        }
+        return results;
+    }
+    
+    public ArrayList<Member> getMembers()
+    {
+        return members;
+    }
+    
+    public Member getMemberByEmail(String email)
+    {
+        for(Member member : members)
+        {
+           if(member.getEmail() != null && member.getEmail().equalsIgnoreCase(email))
+           {
+               return member;
+           }
+                   
+                   
+        }
+        return null;
+    }
     
 }

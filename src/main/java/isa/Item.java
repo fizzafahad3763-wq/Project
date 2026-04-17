@@ -37,11 +37,16 @@ public abstract class Item {
     public void setLanguage(String language) {
         this.language = language;
     }
+   
 
     public Member getDonator() {
         return donatedBy;
     }
     
+    public Member getBorrower()
+    {
+        return onLoanTo;
+    }
     public void clearDonator() {
         this.donatedBy = null;
     }

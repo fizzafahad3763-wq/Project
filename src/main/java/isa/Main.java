@@ -131,21 +131,10 @@ default:
                 String memberName = fileParts[1].trim();
                 String memberAddress = fileParts[2].trim();
                 String memberEmail = fileParts[3].trim();
-                int donatedCount = 0;
+             
                 
-                if(fileParts.length > 4)
-                {
-                    try
-                    {
-                        donatedCount = Integer.parseInt(fileParts[4].trim());
-      
-                    }
-                    catch(NumberFormatException e)
-                    {
-                        donatedCount = 0;
-                    }
-                }
-                Member newMember = new Member(memberName, memberAddress,memberEmail, donatedCount);
+              
+                Member newMember = new Member(memberName, memberAddress,memberEmail, 0);
                 systemCollection.addMember(newMember);
                 currentDonor = newMember;
             }
@@ -165,14 +154,14 @@ default:
                 
                 if(currentDonor != null) 
                 {
-                    currentDonor.donateItem();
+                    currentDonor.addDonation(newBook);
                 }
                 if(!borrowerEmail.isEmpty())
                 {
                     Member borrower = systemCollection.getMemberByEmail(borrowerEmail);
                     if(borrower != null)
                     {
-                        borrower.borrowItem(newBook);
+                        borrower.lend(newBook);
                         newBook.loanTo(borrower);
                     }
                 }
@@ -202,7 +191,7 @@ default:
                 
                 if(currentDonor != null)
                 {
-                    currentDonor.donateItem();
+                    currentDonor.addDonation(newDvd);
                 }
                 
                 if(!borrowerEmail.isEmpty())
@@ -210,7 +199,7 @@ default:
                     Member borrower = systemCollection.getMemberByEmail(borrowerEmail);
                     if(borrower != null)
                     {
-                        borrower.borrowItem(newDvd);
+                        borrower.lend(newDvd);
                         newDvd.loanTo(borrower);
                     }
                     
@@ -221,6 +210,7 @@ default:
         
         fileReader.close();
     }
+
     
     private static void searchItems(Collection systemCollection) 
     {
@@ -327,7 +317,7 @@ default:
             String bookIsbn = scanner.nextLine();
             
             
-            systemCollection.addBook(bookTitle, bookLanguage, bookAuthor, bookIsbn, donatingMember);
+            systemCollection.addBook(bookTitle, bookAuthor, donatingMember, bookLanguage, bookIsbn);
             System.out.println("Book added..");
             
         }
@@ -352,7 +342,7 @@ default:
                 audioLanguages[i] = audioLanguages[i].trim();
             }
             
-            systemCollection.addDVD(dvdTitle, caseLanguage, dvdDirector, donatingMember, audioLanguages);
+            systemCollection.addDVD(dvdTitle, dvdDirector, donatingMember, caseLanguage, audioLanguages);
             System.out.println("DVD Added");
         }
         
@@ -480,7 +470,7 @@ default:
         String newAddress = scanner.nextLine();
         if(!newAddress.isEmpty())
         {
-            selectedMember.setPostalAddress(newAddress);
+            selectedMember.setAddress(newAddress);
         }
         
         System.out.print("New Email..");
@@ -547,12 +537,12 @@ default:
     {
         System.out.println("\n-------Member Details --------");
         System.out.println("Name" + selectedMember.getName());
-        System.out.println("Postal Address" + selectedMember.getPostalAddress());
+        System.out.println("Postal Address" + selectedMember.getAddress());
         System.out.println("Email" + selectedMember.getEmail());
-        System.out.println("item Donated" + selectedMember.getItemsDonated());
-        System.out.println("Currently Borrwoing" + selectedMember.getBorrowedItems().size());
+        System.out.println("item Donated" + selectedMember.getDonatedQty());
+        System.out.println("Currently Borrwoing" + selectedMember.getLoanItems().size());
         
-        if(selectedMember.getBorrowedItems().isEmpty())
+        if(selectedMember.getLoanItems().isEmpty())
         {
             System.out.println("Borrowed Items: None");
             
@@ -560,7 +550,7 @@ default:
         else 
         {
             System.out.println("Borrowed Items");
-            for(Item borrowedItem : selectedMember.getBorrowedItems())
+            for(Item borrowedItem : selectedMember.getLoanItems())
             {
                 System.out.println("-" + borrowedItem.getTitle());
                       
@@ -597,17 +587,9 @@ default:
                 return;
             }
             
-            boolean borrowSuccess = selectedMember.borrowItem(selectedItem);
-            if(borrowSuccess)
-            {
-                selectedItem.loanTo(selectedMember);
-                System.out.println("Item Lent Successfully");
-                
-            }
-            else 
-            {
-                System.out.println("Could not lend item");
-            }
+            selectedMember.lend(selectedItem);
+            selectedItem.loanTo(selectedMember);
+            System.out.println("Item lent successfully");
         }
         
         private static void returnItem(Collection systemCollection)
@@ -624,9 +606,8 @@ default:
                 return;
             }
             
-            Member currentBorrower = selectedItem.getBorrower();
-            currentBorrower.returnItem(selectedItem);
-            selectedItem.returned();
+          
+            selectedItem.returnLoan();
             
             System.out.println("Item Returned");
         }
@@ -650,7 +631,7 @@ default:
                 
                 for(Member currentMember : systemCollection.getMembers())
                 {
-                    fileWriter.println("Member|" + currentMember.getName() + "|" + currentMember.getPostalAddress() + "|" + currentMember.getEmail() + "|" + currentMember.getItemsDonated());
+                    fileWriter.println("Member|" + currentMember.getName() + "|" + currentMember.getAddress() + "|" + currentMember.getEmail() + "|" + currentMember.getDonatedQty());
                     
                     for(Item currentItem : systemCollection.getItems())
                     {
